@@ -46,6 +46,7 @@
       margin-bottom: 14px;
       background: #fff;
     }
+    .hidden { display: none; }
     button {
       width: 100%;
       padding: 12px 16px;
@@ -78,6 +79,49 @@
           </div>
         </div>
 
+        <label for="servicio">Servicio a reservar</label>
+        <select id="servicio" name="servicio" required>
+          <option value="">Selecciona un servicio</option>
+          <option value="Manicura">Manicura</option>
+          <option value="Maquillaje">Maquillaje</option>
+        </select>
+
+        <!-- Sub-desplegable para Manicura -->
+        <div id="wrapManicura" class="hidden">
+          <label for="detalleManicura">Detalle de Manicura</label>
+          <select id="detalleManicura" name="detalleManicura">
+            <option value="">Selecciona una opción</option>
+            <option>Manicura tradicional</option>
+            <option>Esmaltado en Gel</option>
+            <option>Rubber Gel</option>
+            <option>Soft Gel</option>
+            <option>Uñas Poly Gel</option>
+            <option>Uñas Biuder Gel</option>
+            <option>Uñas Acrilicas</option>
+            <option>Pedicure Soft Gel</option>
+            <option>Pedicure en Gel</option>
+            <option>Pedicure Acripie</option>
+            <option>Pestañas 1x1</option>
+            <option>Pigmentación en Cejas</option>
+            <option>Lifting de Pestañas</option>
+            <option>Laminado de Cejas</option>
+          </select>
+        </div>
+
+        <!-- Sub-desplegable para Maquillaje -->
+        <div id="wrapMaquillaje" class="hidden">
+          <label for="detalleMaquillaje">Detalle de Maquillaje</label>
+          <select id="detalleMaquillaje" name="detalleMaquillaje">
+            <option value="">Selecciona una opción</option>
+            <option>Maquillaje Social</option>
+            <option>Maquillaje para Graduaciones</option>
+            <option>Maquillaje de Bodas</option>
+            <option>Maquillaje Quinceañera</option>
+            <option>Maquillaje Fiesta y Eventos</option>
+            <option>Maquillaje Artistico</option>
+          </select>
+        </div>
+
         <div class="grid-2">
           <div>
             <label for="fecha">Día a reservar</label>
@@ -106,25 +150,52 @@
   </div>
 
   <script>
-    const WHATSAPP_CENTRO = "51922847595"; // Cambia por el número del centro sin '+'
+    // Número A: Manicura / Pedicure / Pestañas / Cejas
+    const WHATSAPP_MANICURA = "51922847595";
+    // Número B: Maquillaje
+    const WHATSAPP_MAQUILLAJE = "51922847595";
+
+    const servicioSelect = document.getElementById("servicio");
+    const wrapManicura = document.getElementById("wrapManicura");
+    const wrapMaquillaje = document.getElementById("wrapMaquillaje");
+    const detalleManicura = document.getElementById("detalleManicura");
+    const detalleMaquillaje = document.getElementById("detalleMaquillaje");
+
+    servicioSelect.addEventListener("change", () => {
+      const val = servicioSelect.value;
+
+      wrapManicura.classList.toggle("hidden", val !== "Manicura");
+      wrapMaquillaje.classList.toggle("hidden", val !== "Maquillaje");
+
+      detalleManicura.required = val === "Manicura";
+      detalleMaquillaje.required = val === "Maquillaje";
+
+      if (val !== "Manicura") detalleManicura.value = "";
+      if (val !== "Maquillaje") detalleMaquillaje.value = "";
+    });
 
     document.getElementById("reservaForm").addEventListener("submit", (e) => {
       e.preventDefault();
 
       const nombre = document.getElementById("nombre").value.trim();
       const apellido = document.getElementById("apellido").value.trim();
+      const servicio = servicioSelect.value;
+      const detalle = servicio === "Manicura" ? detalleManicura.value : detalleMaquillaje.value;
       const fecha = document.getElementById("fecha").value;
       const hora = document.getElementById("hora").value;
       const telefono = document.getElementById("telefono").value.trim();
 
-      const textoWa = encodeURIComponent(
-        `Hola, quiero reservar una cita:\nNombre: ${nombre} ${apellido}\nDía: ${fecha}\nHora: ${hora}\nContacto: ${telefono}`
-      );
-      const waLink = `https://wa.me/${WHATSAPP_CENTRO}?text=${textoWa}`;
+      const numeroDestino =
+        servicio === "Maquillaje" ? WHATSAPP_MAQUILLAJE : WHATSAPP_MANICURA;
 
-      // Redirección directa (más confiable en móviles tras escanear el QR)
-      window.location.href = waLink;
+      const textoWa = encodeURIComponent(
+        `Hola, quiero reservar una cita:\nNombre: ${nombre} ${apellido}\nÁrea: ${servicio}\nServicio: ${detalle}\nDía: ${fecha}\nHora: ${hora}\nContacto: ${telefono}`
+      );
+
+      window.location.href = `https://wa.me/${numeroDestino}?text=${textoWa}`;
       e.target.reset();
+      wrapManicura.classList.add("hidden");
+      wrapMaquillaje.classList.add("hidden");
     });
   </script>
 </body>
