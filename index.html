@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reserva de Citas | Centro Cosmético</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #faf6f3;
+      --card: #ffffff;
+      --text: #2b2124;
+      --muted: #6e5d62;
+      --accent: #b86b77;
+      --accent-dark: #96505b;
+      --border: #eadce0;
+      --ok: #2e7d5b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 14px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+    }
+    @media (max-width: 760px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(43, 33, 36, 0.05);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    p.sub { margin: 0 0 20px; color: var(--muted); font-size: 0.95rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-dark); }
+    .secondary {
+      background: #f3e8eb;
+      color: var(--text);
+      margin-top: 10px;
+    }
+    .secondary:hover { background: #e8d6dc; }
+    .msg {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #edf8f3;
+      color: var(--ok);
+      font-size: 0.92rem;
+      display: none;
+    }
+    .qr-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: #fcf9fa;
+      margin-bottom: 14px;
+    }
+    .small { font-size: 0.82rem; color: var(--muted); }
+    .cita-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="card">
+      <h1>Reserva tu cita</h1>
+      <p class="sub">Completa esta breve encuesta para agendar tu atención.</p>
+
+      <form id="reservaForm">
+        <div class="grid-2">
+          <div>
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" required placeholder="Ej. Camila" />
+          </div>
+          <div>
+            <label for="apellido">Apellido</label>
+            <input id="apellido" name="apellido" type="text" required placeholder="Ej. Quispe" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="fecha">Día a reservar</label>
+            <input id="fecha" name="fecha" type="date" required />
+          </div>
+          <div>
+            <label for="hora">Hora a reservar</label>
+            <select id="hora" name="hora" required>
+              <option value="">Selecciona una hora</option>
+              <option>09:00</option>
+              <option>10:30</option>
+              <option>12:00</option>
+              <option>15:00</option>
+              <option>16:30</option>
+              <option>18:00</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="telefono">Número de contacto</label>
+        <input id="telefono" name="telefono" type="tel" required placeholder="Ej. +51 999 888 777" />
+
+        <button type="submit">Confirmar reserva</button>
+      </form>
+
+      <div id="msg" class="msg"></div>
+
+      <div id="listaCitas" style="margin-top: 18px;"></div>
+    </section>
+
+    <aside class="card">
+      <h2 style="margin: 0 0 6px; font-size: 1.2rem;">Acceso rápido con QR</h2>
+      <p class="sub" style="margin-bottom: 12px;">Escanea para abrir esta web de reservas.</p>
+
+      <label for="qrUrl">URL pública de tu web</label>
+      <input id="qrUrl" type="url" value="https://tu-centro-cosmetico.ejemplo/reservas" />
+      <button type="button" class="secondary" onclick="generarQR()">Actualizar QR</button>
+
+      <div class="qr-box" style="margin-top: 14px;">
+        <div id="qrcode"></div>
+      </div>
+      <p class="small">
+        Consejo: cuando publiques este archivo en internet, pon su enlace real aquí para imprimir el QR en recepción.
+      </p>
+    </aside>
+  </div>
+
+  <script>
+    const WHATSAPP_CENTRO = "51999999999"; // Cambia por el número del centro sin '+'
+    let qrInstance = null;
+
+    function generarQR() {
+      const url = document.getElementById("qrUrl").value.trim() || window.location.href;
+      const contenedor = document.getElementById("qrcode");
+      contenedor.innerHTML = "";
+      qrInstance = new QRCode(contenedor, {
+        text: url,
+        width: 180,
+        height: 180
+      });
+    }
+
+    function renderCitas() {
+      const citas = JSON.parse(localStorage.getItem("citas_cosmetico") || "[]");
+      const cont = document.getElementById("listaCitas");
+      if (!citas.length) {
+        cont.innerHTML = "";
+        return;
+      }
+      cont.innerHTML = "<h3 style='font-size:1rem;margin:0 0 6px;'>Reservas registradas (local)</h3>" +
+        citas.map(c => `
+          <div class="cita-item">
+            <strong>${c.nombre} ${c.apellido}</strong> — ${c.fecha} a las ${c.hora}<br/>
+            <span class="small">Contacto: ${c.telefono}</span>
+          </div>
+        `).join("");
+    }
+
+    document.getElementById("reservaForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = {
+        nombre: document.getElementById("nombre").value.trim(),
+        apellido: document.getElementById("apellido").value.trim(),
+        fecha: document.getElementById("fecha").value,
+        hora: document.getElementById("hora").value,
+        telefono: document.getElementById("telefono").value.trim()
+      };
+
+      const citas = JSON.parse(localStorage.getItem("citas_cosmetico") || "[]");
+      citas.unshift(data);
+      localStorage.setItem("citas_cosmetico", JSON.stringify(citas));
+
+      const textoWa = encodeURIComponent(
+        `Hola, quiero reservar una cita:\nNombre: ${data.nombre} ${data.apellido}\nDía: ${data.fecha}\nHora: ${data.hora}\nContacto: ${data.telefono}`
+      );
+      const waLink = `https://wa.me/${+51993717214}?text=${textoWa}`;
+
+      const msg = document.getElementById("msg");
+      msg.style.display = "block";
+      msg.innerHTML = `Reserva guardada. <a href="${waLink}" target="_blank" rel="noopener">Enviar confirmación por WhatsApp</a>`;
+      renderCitas();
+      e.target.reset();
+    });
+
+    generarQR();
+    renderCitas();
+  </script>
+</body>
+</html>
