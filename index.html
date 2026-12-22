@@ -13,7 +13,6 @@
       --accent: #b86b77;
       --accent-dark: #96505b;
       --border: #eadce0;
-      --ok: #2e7d5b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -59,21 +58,6 @@
       cursor: pointer;
     }
     button:hover { background: var(--accent-dark); }
-    .msg {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #edf8f3;
-      color: var(--ok);
-      font-size: 0.92rem;
-      display: none;
-    }
-    .small { font-size: 0.82rem; color: var(--muted); }
-    .cita-item {
-      border-top: 1px solid var(--border);
-      padding: 10px 0;
-      font-size: 0.88rem;
-    }
   </style>
 </head>
 <body>
@@ -118,58 +102,30 @@
 
         <button type="submit">Confirmar reserva</button>
       </form>
-
-      <div id="msg" class="msg"></div>
-      <div id="listaCitas" style="margin-top: 18px;"></div>
     </section>
   </div>
 
   <script>
     const WHATSAPP_CENTRO = "51922847595"; // Cambia por el número del centro sin '+'
 
-    function renderCitas() {
-      const citas = JSON.parse(localStorage.getItem("citas_cosmetico") || "[]");
-      const cont = document.getElementById("listaCitas");
-      if (!citas.length) {
-        cont.innerHTML = "";
-        return;
-      }
-      cont.innerHTML = "<h3 style='font-size:1rem;margin:0 0 6px;'>Reservas registradas (local)</h3>" +
-        citas.map(c => `
-          <div class="cita-item">
-            <strong>${c.nombre} ${c.apellido}</strong> — ${c.fecha} a las ${c.hora}<br/>
-            <span class="small">Contacto: ${c.telefono}</span>
-          </div>
-        `).join("");
-    }
-
     document.getElementById("reservaForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const data = {
-        nombre: document.getElementById("nombre").value.trim(),
-        apellido: document.getElementById("apellido").value.trim(),
-        fecha: document.getElementById("fecha").value,
-        hora: document.getElementById("hora").value,
-        telefono: document.getElementById("telefono").value.trim()
-      };
 
-      const citas = JSON.parse(localStorage.getItem("citas_cosmetico") || "[]");
-      citas.unshift(data);
-      localStorage.setItem("citas_cosmetico", JSON.stringify(citas));
+      const nombre = document.getElementById("nombre").value.trim();
+      const apellido = document.getElementById("apellido").value.trim();
+      const fecha = document.getElementById("fecha").value;
+      const hora = document.getElementById("hora").value;
+      const telefono = document.getElementById("telefono").value.trim();
 
       const textoWa = encodeURIComponent(
-        `Hola, quiero reservar una cita:\nNombre: ${data.nombre} ${data.apellido}\nDía: ${data.fecha}\nHora: ${data.hora}\nContacto: ${data.telefono}`
+        `Hola, quiero reservar una cita:\nNombre: ${nombre} ${apellido}\nDía: ${fecha}\nHora: ${hora}\nContacto: ${telefono}`
       );
       const waLink = `https://wa.me/${WHATSAPP_CENTRO}?text=${textoWa}`;
 
-      const msg = document.getElementById("msg");
-      msg.style.display = "block";
-      msg.innerHTML = `Reserva guardada. <a href="${waLink}" target="_blank" rel="noopener">Enviar confirmación por WhatsApp</a>`;
-      renderCitas();
+      // Redirección directa (más confiable en móviles tras escanear el QR)
+      window.location.href = waLink;
       e.target.reset();
     });
-
-    renderCitas();
   </script>
 </body>
 </html>
